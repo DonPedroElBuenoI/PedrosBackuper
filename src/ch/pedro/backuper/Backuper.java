@@ -14,7 +14,7 @@ import java.util.Properties;
 
 public class Backuper {
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         if (args.length == 0) {
             ConfigEditorApp.show();
             return;
@@ -28,7 +28,7 @@ public class Backuper {
     }
 
     private Config config;
-    private Logger logger;
+    private final Logger logger;
 
     private Backuper(String configfileName) {
         File configFile = new File(configfileName);

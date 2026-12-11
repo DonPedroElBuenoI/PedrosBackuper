@@ -170,7 +170,7 @@ public class Config {
 
     private long getLongProp(String key, long defaultValue, long minValue) {
         String propStr = getProp(key, "" + defaultValue).trim();
-        long prop = 0;
+        long prop;
         try {
             prop = Long.parseLong(propStr);
         } catch (NumberFormatException e) {
