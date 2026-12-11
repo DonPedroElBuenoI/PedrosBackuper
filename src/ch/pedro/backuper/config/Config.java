@@ -3,6 +3,7 @@ package ch.pedro.backuper.config;
 import static ch.pedro.backuper.config.ConfigItem.*;
 
 import ch.pedro.backuper.log.Logger;
+import ch.pedro.backuper.util.OsUtil;
 import java.io.File;
 import java.util.*;
 
@@ -51,6 +52,9 @@ public class Config {
             throw new ConfigException("The destination directory \"" + destinationStr + "\" is not writable.");
         }
 
+        // Every source ends up as destination/<name>, so the names must be unique.
+        Map<String, String> sourceByName = new HashMap<>();
+
         for (String sourceStr : getNumberedProps(SOURCE.key)) {
             File source = new File(sourceStr);
 
@@ -58,12 +62,32 @@ public class Config {
                 throw new ConfigException("The path \"" + sourceStr + "\" does not exist.");
             }
 
-            if (!source.isDirectory()) {
-                throw new ConfigException("The path \"" + sourceStr + "\" is not a directory.");
+            if (!source.isDirectory() && !source.isFile()) {
+                throw new ConfigException("The path \"" + sourceStr + "\" is neither a directory nor a file.");
             }
 
             if (!source.canRead()) {
                 throw new ConfigException("The path \"" + sourceStr + "\" is not readable.");
+            }
+
+            // File.getName() only returns the last part of the path text, without resolving "." or "..":
+            // "/a/x/.." would give "..", "." would give ".". The copiers build the target as
+            // destination/<getName()>, so "/a/x/.." would write to destination/.. (outside the backup!)
+            // and the uniqueness check below would compare wrong names.
+            // getAbsoluteFile() is needed so that a leading "." or ".." can be resolved, too.
+            // The normalized file is stored in sources, so the copiers use the same name that was checked.
+            source = source.getAbsoluteFile().toPath().normalize().toFile();
+            String name = source.getName();
+            if (name.isEmpty()) {
+                throw new ConfigException("The path \"" + sourceStr + "\" can not be used as a source.");
+            }
+
+            // Windows file names are case-insensitive: "Notes.txt" and "notes.txt" would overwrite each other.
+            String key = OsUtil.isWindows() ? name.toLowerCase(Locale.ROOT) : name;
+            String other = sourceByName.put(key, sourceStr);
+            if (other != null) {
+                throw new ConfigException("The sources \"" + other + "\" and \"" + sourceStr
+                        + "\" have the same name \"" + name + "\". Names must be unique within the backup.");
             }
 
             sources.add(source);

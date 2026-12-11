@@ -78,7 +78,8 @@ public class Backuper {
 
         for (File source : config.getSources()) {
             Copier.getCopier(source, config.getDestination(), config, logger).doCopy();
-            logger.info("Source directory \"" + source.getAbsolutePath() + "\" processed.");
+            logger.info("Source " + (source.isDirectory() ? "directory" : "file") + " \"" + source.getAbsolutePath()
+                    + "\" processed.");
         }
 
         logger.finish();

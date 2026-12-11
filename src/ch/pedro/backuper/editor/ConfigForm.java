@@ -224,14 +224,23 @@ class ConfigForm {
     }
 
     private Node sourcesEditor() {
-        Button add = new Button("Add…");
-        add.setOnAction(_ -> {
+        Button addDir = new Button("Add dir…");
+        addDir.setOnAction(_ -> {
             File dir = chooseDirectory("Add source directory", lastOf(sources));
             if (dir != null) {
                 sources.add(dir.getAbsolutePath());
             }
         });
-        return listWithButtons(sourcesList, add);
+        Button addFile = new Button("Add file…");
+        addFile.setOnAction(_ -> {
+            File file = chooseSourceFile(lastOf(sources));
+            if (file != null) {
+                sources.add(file.getAbsolutePath());
+            }
+        });
+        Label hint = new Label(SOURCE.explanation);
+        hint.setStyle("-fx-text-fill: gray;");
+        return new VBox(4, listWithButtons(sourcesList, addDir, addFile), hint);
     }
 
     private Node excludesEditor() {
@@ -256,14 +265,16 @@ class ConfigForm {
         return list;
     }
 
-    private static Node listWithButtons(ListView<String> list, Button add) {
+    private static Node listWithButtons(ListView<String> list, Button... addButtons) {
         Button remove = new Button("Remove");
         remove.disableProperty()
                 .bind(list.getSelectionModel().selectedItemProperty().isNull());
         remove.setOnAction(_ -> list.getItems().remove(list.getSelectionModel().getSelectedIndex()));
-        add.setMaxWidth(Double.MAX_VALUE);
-        remove.setMaxWidth(Double.MAX_VALUE);
-        VBox buttons = new VBox(4, add, remove);
+        VBox buttons = new VBox(4, addButtons);
+        buttons.getChildren().add(remove);
+        for (Node button : buttons.getChildren()) {
+            ((Button) button).setMaxWidth(Double.MAX_VALUE);
+        }
         buttons.setAlignment(Pos.TOP_CENTER);
         buttons.setMinWidth(80);
         HBox.setHgrow(list, Priority.ALWAYS);
@@ -289,6 +300,17 @@ class ConfigForm {
         if (file != null) {
             logFile.setText(file.getAbsolutePath());
         }
+    }
+
+    private File chooseSourceFile(String start) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Add source file");
+        File startFile = new File(start.trim());
+        File startDir = startFile.isDirectory() ? startFile : startFile.getParentFile();
+        if (startDir != null && startDir.isDirectory()) {
+            chooser.setInitialDirectory(startDir);
+        }
+        return chooser.showOpenDialog(window());
     }
 
     private File chooseDirectory(String title, String start) {
