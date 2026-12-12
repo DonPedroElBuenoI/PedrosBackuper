@@ -1,4 +1,4 @@
-package ch.pedro.backuper.util;
+package ch.pedro.backuper.utils;
 
 import java.util.Locale;
 

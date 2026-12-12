@@ -6,6 +6,7 @@ import ch.pedro.backuper.config.Exclusion;
 import ch.pedro.backuper.copier.Copier;
 import ch.pedro.backuper.editor.ConfigEditorApp;
 import ch.pedro.backuper.log.Logger;
+import ch.pedro.backuper.utils.Banner;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -24,6 +25,7 @@ public class Backuper {
             errorexit();
         }
 
+        Banner.printIfInteractive();
         new Backuper(args[0]).backup();
     }
 
@@ -120,6 +122,7 @@ public class Backuper {
     }
 
     private static void errorexit() {
+        Banner.print();
         System.err.println("usage: java ch.pedro.backuper.Backuper configfilename");
         System.err.println("       java ch.pedro.backuper.Backuper                 (opens the configuration editor)");
         System.exit(1);

@@ -67,6 +67,7 @@ public class ConfigEditorApp extends Application {
         root.setBottom(status);
 
         stage.setScene(new Scene(root, 760, 640));
+        stage.getIcons().setAll(AppIcon.load());
         stage.setOnCloseRequest(event -> {
             if (!confirmDiscardChanges()) {
                 event.consume();

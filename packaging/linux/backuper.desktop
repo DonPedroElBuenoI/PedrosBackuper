@@ -1,0 +1,24 @@
+# Vorlage, damit GNOME (und andere Linux-Desktops) den Konfigurations-Editor mit Icon
+# im Dash, in Alt-Tab und in der App-Suche anzeigt.
+#
+# Installation:
+#   1. Icon ablegen:
+#        mkdir -p ~/.local/share/icons/hicolor/256x256/apps
+#        cp src/main/resources/ch/pedro/backuper/icons/backuper-256.png \
+#           ~/.local/share/icons/hicolor/256x256/apps/backuper.png
+#   2. In dieser Datei /PFAD/ZU/backuper.jar durch den echten Pfad ersetzen.
+#   3. Datei kopieren:
+#        cp packaging/linux/backuper.desktop ~/.local/share/applications/
+#
+# StartupWMClass muss der Fensterklasse entsprechen. JavaFX setzt dafür den Namen der
+# Application-Klasse; wird ConfigEditorApp umbenannt oder verschoben, hier nachziehen.
+
+[Desktop Entry]
+Type=Application
+Name=Backuper
+Comment=Konfiguration für Backuper bearbeiten
+Exec=java -jar /PFAD/ZU/backuper.jar
+Icon=backuper
+StartupWMClass=ch.pedro.backuper.editor.ConfigEditorApp
+Terminal=false
+Categories=Utility;Archiving;

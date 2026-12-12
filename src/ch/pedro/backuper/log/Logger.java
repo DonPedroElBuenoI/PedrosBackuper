@@ -1,9 +1,11 @@
 package ch.pedro.backuper.log;
 
+import ch.pedro.backuper.utils.Banner;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.charset.Charset;
 import java.util.Date;
 
 public class Logger {
@@ -13,6 +15,7 @@ public class Logger {
     private long fileFailed;
     private long fileCopied;
     private long fileEquals;
+    private boolean firstRun = true;
 
     public Logger(File logFile, long logAfterProcessedFiles) {
         this.logFile = logFile;
@@ -20,6 +23,11 @@ public class Logger {
     }
 
     public void start() {
+        // ohne Logfile geht das Log nach stdout, dort gibt Backuper das Logo bereits selbst aus
+        if (firstRun && logFile != null) {
+            append(Banner.text(Charset.defaultCharset()));
+        }
+        firstRun = false; // im Dauerbetrieb nur beim ersten Durchgang
         info("Backup started =================================================");
         startNanos = System.nanoTime();
         fileFailed = 0;
@@ -50,8 +58,12 @@ public class Logger {
             return;
         }
 
+        append(line + "\n");
+    }
+
+    private void append(String text) {
         try (PrintWriter out = new PrintWriter(new FileWriter(logFile, true))) {
-            out.write(line + "\n");
+            out.write(text);
         } catch (IOException e) {
             System.err.println("Can not write to logfile " + logFile.getAbsolutePath());
             System.exit(99);

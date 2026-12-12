@@ -3,7 +3,7 @@ package ch.pedro.backuper.config;
 import static ch.pedro.backuper.config.ConfigItem.*;
 
 import ch.pedro.backuper.log.Logger;
-import ch.pedro.backuper.util.OsUtil;
+import ch.pedro.backuper.utils.OsUtil;
 import java.io.File;
 import java.util.*;
 
