@@ -2,6 +2,7 @@ package ch.pedro.backuper.editor;
 
 import ch.pedro.backuper.config.Config;
 import ch.pedro.backuper.config.ConfigException;
+import ch.pedro.backuper.utils.OsUtil;
 import java.io.*;
 import java.util.List;
 import java.util.Properties;
@@ -81,11 +82,24 @@ public class ConfigEditorApp extends Application {
         validate();
         updateTitle();
         stage.show();
+        bringToFrontOnWindows();
 
         // file given on the command line (-e): load it once the window is visible, so error dialogs have an owner
         List<String> args = getParameters().getRaw();
         if (!args.isEmpty()) {
             Platform.runLater(() -> load(new File(args.getFirst())));
+        }
+    }
+
+    /**
+     * Started from a console, Windows opens the editor behind the console window (foreground lock; toFront() does not
+     * help). Briefly setting "always on top" brings it to the front, but the keyboard focus stays in the console.
+     */
+    private void bringToFrontOnWindows() {
+        if (OsUtil.isWindows()) {
+            stage.setAlwaysOnTop(true);
+            // reset in the next pulse, otherwise the editor would stay in front of all other windows
+            Platform.runLater(() -> stage.setAlwaysOnTop(false));
         }
     }
 
