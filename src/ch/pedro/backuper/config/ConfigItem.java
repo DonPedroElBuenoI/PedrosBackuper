@@ -11,6 +11,11 @@ public enum ConfigItem {
             "logAfterProcessedFiles", false, "Log after number of processed files", "default: 500 (0: never)"),
     CONTINUOUS("continuous", false, "Continuous", "Start over again when the backup is finished"),
     SLEEP_BETWEEN_RUNS_MS("sleepBetweenRunsMS", false, "Sleep between runs (milliseconds)", "default: 1000"),
+    SUPPRESS_EXCLUDED_MESSAGE(
+            "suppressExcludedMessage",
+            false,
+            "Suppress excluded message",
+            "Do not log \"Excluded directory\" and \"Excluded file\""),
     SOURCE("source", true, "Sources", "Directories or single files; their names must be unique"),
     EXCLUDE("exclude", true, "Exclusions", "Name of a file or directory, * matches any characters"),
     ;

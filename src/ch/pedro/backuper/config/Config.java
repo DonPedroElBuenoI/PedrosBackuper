@@ -17,6 +17,7 @@ public class Config {
     private final long logAfterProcessedFiles;
     private final boolean continuous;
     private final long sleepBetweenRunsMS;
+    private final boolean suppressExcludedMessage;
 
     public static boolean parseBoolean(String key, String value) {
         String propStr = value.trim();
@@ -41,6 +42,7 @@ public class Config {
         logAfterProcessedFiles = getLongProp(LOG_AFTER_PROCESSED_FILES.key, 500, 0);
         continuous = getBooleanProp(CONTINUOUS.key, false);
         sleepBetweenRunsMS = getLongProp(SLEEP_BETWEEN_RUNS_MS.key, 1000, 0);
+        suppressExcludedMessage = getBooleanProp(SUPPRESS_EXCLUDED_MESSAGE.key, false);
         destination = new File(destinationStr);
         logFile = logFileStr.isEmpty() ? null : new File(logFileStr);
 
@@ -109,6 +111,10 @@ public class Config {
         if (!continuous && props.containsKey(SLEEP_BETWEEN_RUNS_MS.key)) {
             logger.warn("The property \"" + SLEEP_BETWEEN_RUNS_MS.key
                     + "\" is set. This only makes sense if property \"" + CONTINUOUS.key + "\" is set to \"true\".");
+        }
+        if (suppressExcludedMessage && exclusions.isEmpty()) {
+            logger.warn("The property \"" + SUPPRESS_EXCLUDED_MESSAGE.key
+                    + "\" is set. This only makes sense if there are exclusions (\"" + EXCLUDE.key + "0\", ...).");
         }
     }
 
@@ -217,5 +223,9 @@ public class Config {
 
     public long getSleepBetweenRunsMS() {
         return sleepBetweenRunsMS;
+    }
+
+    public boolean isSuppressExcludedMessage() {
+        return suppressExcludedMessage;
     }
 }

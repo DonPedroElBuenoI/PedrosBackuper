@@ -62,8 +62,10 @@ public class DirectoryCopier extends Copier {
         for (File child : source.listFiles()) {
             String matchedPattern = findExclusion(child.getName());
             if (matchedPattern != null) {
-                log.info("Excluded " + (child.isDirectory() ? "directory" : "file") + " \"" + child.getAbsolutePath()
-                        + "\" (pattern \"" + matchedPattern + "\").");
+                if (!config.isSuppressExcludedMessage()) {
+                    log.info("Excluded " + (child.isDirectory() ? "directory" : "file") + " \""
+                            + child.getAbsolutePath() + "\" (pattern \"" + matchedPattern + "\").");
+                }
                 continue;
             }
             if (child.isDirectory() && Files.isSymbolicLink(child.toPath())) {

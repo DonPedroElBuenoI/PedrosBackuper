@@ -47,6 +47,7 @@ class ConfigForm {
     private final TextField logAfterProcessedFiles = new TextField();
     private final CheckBox continuous = new CheckBox(CONTINUOUS.explanation);
     private final TextField sleepBetweenRunsMS = new TextField();
+    private final CheckBox suppressExcludedMessage = new CheckBox(SUPPRESS_EXCLUDED_MESSAGE.explanation);
     private final ListView<String> sourcesList = editableList(sources);
     private final ListView<String> excludesList = editableList(excludes);
     private final GridPane root = new GridPane();
@@ -76,6 +77,7 @@ class ConfigForm {
         addRow(row++, SOURCE, sourcesEditor());
         addRow(row++, DESTINATION, withButton(destination, this::chooseDestination));
         addRow(row++, EXCLUDE, excludesEditor());
+        addRow(row++, SUPPRESS_EXCLUDED_MESSAGE, suppressExcludedMessage);
         addRow(row++, LOGFILE, withButton(logFile, this::chooseLogFile));
         addRow(row++, LOG_AFTER_PROCESSED_FILES, logAfterProcessedFiles);
         addRow(row++, SLEEP_BETWEEN_FILES_MS, sleepBetweenFilesMS);
@@ -89,6 +91,7 @@ class ConfigForm {
         sources.addListener((ListChangeListener<String>) _ -> onChange.run());
         excludes.addListener((ListChangeListener<String>) _ -> onChange.run());
         continuous.selectedProperty().addListener((_, _, _) -> onChange.run());
+        suppressExcludedMessage.selectedProperty().addListener((_, _, _) -> onChange.run());
         // the pause between runs only makes sense in continuous mode
         sleepBetweenRunsMS.disableProperty().bind(continuous.selectedProperty().not());
     }
@@ -112,17 +115,9 @@ class ConfigForm {
         sources.setAll(numberedValues(props, SOURCE.key));
         excludes.setAll(numberedValues(props, EXCLUDE.key));
 
-        boolean continuousValue = false;
-        String continuousStr = props.getProperty(CONTINUOUS.key);
-        if (continuousStr != null) {
-            try {
-                continuousValue = Config.parseBoolean(CONTINUOUS.key, continuousStr);
-            } catch (ConfigException e) {
-                warnings.add(e.getMessage() + " The value \"" + continuousStr + "\" was replaced by false.");
-            }
-        }
-        continuous.setSelected(continuousValue);
-        if (!continuousValue && !sleepBetweenRunsMS.getText().isEmpty()) {
+        loadBoolean(suppressExcludedMessage, props, SUPPRESS_EXCLUDED_MESSAGE.key, warnings);
+        loadBoolean(continuous, props, CONTINUOUS.key, warnings);
+        if (!continuous.isSelected() && !sleepBetweenRunsMS.getText().isEmpty()) {
             warnings.add(SLEEP_BETWEEN_RUNS_MS.key + " only makes sense if " + CONTINUOUS.key
                     + " is true. It will be removed when saving unless Continuous is checked.");
         }
@@ -134,6 +129,20 @@ class ConfigForm {
         }
 
         return warnings;
+    }
+
+    /** Booleans are loaded leniently too: an invalid value becomes false with a warning. */
+    private static void loadBoolean(CheckBox box, Properties props, String key, List<String> warnings) {
+        boolean value = false;
+        String valueStr = props.getProperty(key);
+        if (valueStr != null) {
+            try {
+                value = Config.parseBoolean(key, valueStr);
+            } catch (ConfigException e) {
+                warnings.add(e.getMessage() + " The value \"" + valueStr + "\" was replaced by false.");
+            }
+        }
+        box.setSelected(value);
     }
 
     /**
@@ -156,6 +165,9 @@ class ConfigForm {
         putNumbered(props, SOURCE.key, currentValues(sourcesList));
         putIfNotEmpty(props, DESTINATION.key, destination.getText());
         putNumbered(props, EXCLUDE.key, currentValues(excludesList));
+        if (suppressExcludedMessage.isSelected()) {
+            props.setProperty(SUPPRESS_EXCLUDED_MESSAGE.key, "true");
+        }
         putIfNotEmpty(props, LOGFILE.key, logFile.getText());
         putIfNotEmpty(props, LOG_AFTER_PROCESSED_FILES.key, logAfterProcessedFiles.getText());
         putIfNotEmpty(props, SLEEP_BETWEEN_FILES_MS.key, sleepBetweenFilesMS.getText());
