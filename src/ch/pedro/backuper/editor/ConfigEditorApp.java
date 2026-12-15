@@ -36,6 +36,11 @@ public class ConfigEditorApp extends Application {
         Application.launch(ConfigEditorApp.class);
     }
 
+    /** Opens the editor and loads the given configuration file right away. */
+    public static void show(File configFile) {
+        Application.launch(ConfigEditorApp.class, configFile.getAbsolutePath());
+    }
+
     @Override
     public void start(Stage stage) {
         this.stage = stage;
@@ -76,6 +81,12 @@ public class ConfigEditorApp extends Application {
         validate();
         updateTitle();
         stage.show();
+
+        // file given on the command line (-e): load it once the window is visible, so error dialogs have an owner
+        List<String> args = getParameters().getRaw();
+        if (!args.isEmpty()) {
+            Platform.runLater(() -> load(new File(args.getFirst())));
+        }
     }
 
     private void onChange() {
@@ -114,10 +125,12 @@ public class ConfigEditorApp extends Application {
 
         FileChooser chooser = fileChooser("Open configuration");
         File file = chooser.showOpenDialog(stage);
-        if (file == null) {
-            return;
+        if (file != null) {
+            load(file);
         }
+    }
 
+    private void load(File file) {
         Properties props = new Properties();
         try (InputStream is = new FileInputStream(file)) {
             props.load(is);

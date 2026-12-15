@@ -21,6 +21,11 @@ public class Backuper {
             return;
         }
 
+        if (args.length == 2 && "-e".equals(args[0])) {
+            ConfigEditorApp.show(new File(args[1]));
+            return;
+        }
+
         if (1 != args.length) {
             errorexit();
         }
@@ -125,6 +130,8 @@ public class Backuper {
         Banner.print();
         System.err.println("usage: java ch.pedro.backuper.Backuper configfilename");
         System.err.println("       java ch.pedro.backuper.Backuper                 (opens the configuration editor)");
+        System.err.println(
+                "       java ch.pedro.backuper.Backuper -e configfilename   (opens configfilename in the editor)");
         System.exit(1);
     }
 }
